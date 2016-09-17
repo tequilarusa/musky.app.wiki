@@ -13,11 +13,10 @@ class MyskuSdk {
   
   //## Получение информации
   getArticle(articleId: Article.Id) -> Article
-  getComments(articleId: Article.Id) -> List<Comment>  
 }
 
 //## Статья
-abstract class Article {
+abstract class ArticleContent {
   // Образец данных в комментариях из этой статьи: http://mysku.ru/blog/china-stores/44562.html
 
   getId() -> Article.Id
@@ -41,7 +40,7 @@ abstract class Article {
   getTags() -> List<Tag>
 
   // 11.09.2016 09:03
-  getPublishDate() -> Date
+  getDate() -> Date
 
   // Автор: rozr
   getAuthorId() -> Author.Id
@@ -53,25 +52,36 @@ abstract class Article {
   getRating() -> Integer
 }
 
-class NormalArticle extends Article {
+class NormalArticleContent extends ArticleContent {
   // Пример: http://mysku.ru/blog/china-stores/44562.html
 
   // Планирую купить: +2
   getGoingToPurchase() -> Integer
 }
 
-class CouponArticle extends Article {
+class CouponArticleContent extends ArticleContent {
   // Пример: http://mysku.ru/blog/discounts/44566.html
 
   // HT17OFF10
   getCouponCode() -> String
 
-  // 21.09.2016. null, когда даты истечения нет
+  // 21.09.2016 или null, когда даты истечения нет
   getCouponExpirationDate() -> Date or null
 }
 
 class Comment {
-  
+  // Rich text
+  getContent() -> String
+
+  getDate() -> Date
+
+  getAuthorId() -> Author.Id
+
+  getAuthorName() -> 
+
+  getRating() -> Integer
+
+  getReplies() -> List<Comment>
 }
 
 class Blog {
