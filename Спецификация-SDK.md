@@ -1,6 +1,6 @@
 ```typescript
 class MyskuSdkFactory {
-  createSdk() -> MyskuSdk
+  createSdk(): MyskuSdk
 }
 
 
@@ -12,91 +12,192 @@ class MyskuSdk {
   setAuth(cookies)
   
   //## Получение информации
-  getArticle(articleId: Article.Id) -> Article
+  getFullArticle(articleId: ArticleContent.Id, callback: MyskuCallback<FullArticle>)
+
+  getRatedArticles(page: int = 0, callback: MyskuCallback<List<ArticlePreview>>)
+  getRecentArticles(page: int = 0, callback: MyskuCallback<List<ArticlePreview>>)
+  getTopArticles(page: int = 0, interval: TopArticlesInterval = TopArticlesInterval.WEEK, callback: MyskuCallback<List<ArticlePreview>>)
+
+  getArticlesByCategory(categoryId: Category.Id, callback: MyskuCallback<List<ArticlePreview>>)
+  getArticlesByTag(tagId: Tag.Id, callback: MyskuCallback<List<ArticlePreview>>)
+
+  getArticlesCreatedByUser(userId: User.Id, callback: MyskuCallback<List<ArticlePreview>>)
+  getArticlesFavoritedByUser(userId: User.Id, callback: MyskuCallback<List<ArticlePreview>>)
+  getCommentsByUser(userId: User.Id, callback: MyskuCallback<List<???>>)     // TODO
+
+  // http://mysku.ru/search/topics/?q=%query%
+  searchArticles(searchQuery: string, callback: MyskuCallback<List<ArticlePreview>>)
+
+  getUserRating(interval: UserRatingInterval = UserRatingInterval.THIS_MONTH)
+
+  //## Действия
+  addComment(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<Comment>)
+  
+  increaseCommentRating(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<Comment>)
+  decreaseCommentRating(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<Comment>)
+
+  increaseUserKarma(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<User>)
+  decreaseUserKarma(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<User>)
+
+  addFriend(userId: User.Id, callback: MyskuCallback<User>)
+
+  enum TopArticlesInterval {
+    DAY,
+    WEEK,
+    MONTH,
+    ALL_TIME
+  }
+
+  enum UserRatingInterval {
+    THIS_MONTH,
+    PREVIOUS_MONTH
+  }
 }
+
+interface MyskuCallback<T> {
+  onSuccess(result: T)
+  onError(error: MyskuError)
+}
+
+// TODO: проработать API детальнее
+class MyskuError {
+
+}
+
+
+//## Полноценная статья на отдельной странице, например, как здесь: http://mysku.ru/blog/aliexpress/44787.html
+class FullArticle {
+  getContent(): ArticleContent
+
+  getComments(): List<Comment>
+}
+
+//## Превью статьи, например, в списке статей 
+class ArticlePreview {
+  getContent(): ArticleContent
+
+  getCommentCount(): String
+}
+
 
 //## Статья
 abstract class ArticleContent {
   // Образец данных в комментариях из этой статьи: http://mysku.ru/blog/china-stores/44562.html
 
-  getId() -> Article.Id
+  getId(): ArticleContent.Id
 
   // Tenda AC6 роутер не оправдавший ожиданий 
-  getTitle() -> String
+  getTitle(): String
 
   // Содержимое статьи (HTML). См. также https://developer.android.com/reference/android/text/Html.html#fromHtml(java.lang.String, int, android.text.Html.ImageGetter, android.text.Html.TagHandler) или http://www.hidroh.com/2016/02/27/richtext-textview-versus-webview/
-  getContent() -> String
+  getBody(): String
 
   // Магазины Китая, Aliexpress.com, Сетевое оборудование
-  getBlogs() -> List<Blog>
+  getCategories(): List<Category>
 
   // $ 28.69
-  getPrice() -> Double
+  getPrice(): String
 
   // https://ru.aliexpress.com/item/...
-  getMarketLink() -> String
+  getMarketLink(): String
 
   // Tenda, Tenda AC6, Оборудование Wi-Fi и 3G
-  getTags() -> List<Tag>
-
-  // 11.09.2016 09:03
-  getDate() -> Date
-
-  // Автор: rozr
-  getAuthorId() -> Author.Id
-
-  // Количество просмотров: 4161
-  getViewCount() -> Integer
+  getTags(): List<Tag>
 
   // Обзор понравился: +16
-  getRating() -> Integer
+  getRating(): String
+
+  getDate(): String
+  getAuthorId(): User.Id
+  getAuthorName(): String
+  getViewCount(): String
 }
 
 class NormalArticleContent extends ArticleContent {
   // Пример: http://mysku.ru/blog/china-stores/44562.html
 
   // Планирую купить: +2
-  getGoingToPurchase() -> Integer
+  getGoingToPurchase(): String
 }
 
 class CouponArticleContent extends ArticleContent {
   // Пример: http://mysku.ru/blog/discounts/44566.html
 
   // HT17OFF10
-  getCouponCode() -> String
+  getCouponCode(): String
 
   // 21.09.2016 или null, когда даты истечения нет
-  getCouponExpirationDate() -> Date or null
+  getCouponExpirationDate(): String
 }
 
+
+//## Комментарий
 class Comment {
-  // Rich text
-  getContent() -> String
+  // HTML
+  getId(): Comment.Id
 
-  getDate() -> Date
+  getBody(): String
 
-  getAuthorId() -> Author.Id
+  getDate(): String
 
-  getAuthorName() -> 
+  getAuthorId(): User.Id
 
-  getRating() -> Integer
+  getAuthorName(): String
 
-  getReplies() -> List<Comment>
-}
+  // Ссылка на маленькое фото профиля автора
+  getAuthorThumbnail(): String  
 
-class Blog {
-  
+  getRating(): String
+
+  getReplies(): List<Comment>
 }
 
 class Category {
+  getId(): Catalog.Id
 
+  getKind(): Catalog.Kind
+
+  getName(): String
+
+  enum Kind {
+    BLOG,
+    CATALOG,
+    STORE
+  }
 }
 
 class Tag {
+  getId(): Tag.Id
 
+  getName(): String
 }
 
-class Author {
+class User {
+  // http://mysku.ru/profile/katya_rus/
 
+  getId(): User.Id
+
+  // katya_rus
+  getUsername(): String
+
+  // Серый katya_rus
+  getRealName(): String
+
+  // Пол: женский, Местоположение: ..., О себе: ..., проч.
+  getPersonalData(): Map<String, String> 
+
+  getFriends(): List<User.Id>
+
+  getSubscriptions(): List<User.Id>
+
+  getAutodetectedCountry(): String
+
+  getRegistered(): String
+
+  getLastVisit(): String
+
+  getKarma(): String
+
+  getKarmaVoteCount(): String 
 }
 ```
