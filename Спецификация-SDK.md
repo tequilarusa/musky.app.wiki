@@ -12,34 +12,47 @@ class MyskuSdk {
   setAuth(cookies)
   
   //## Получение информации
-  getFullArticle(articleId: ArticleContent.Id, callback: MyskuCallback<FullArticle>)
+  articles {
+    getRatedArticles(page: int = 0, callback: MyskuCallback<List<ArticlePreview>>)
+    getRecentArticles(page: int = 0, callback: MyskuCallback<List<ArticlePreview>>)
+    getTopArticles(page: int = 0, interval: TopArticlesInterval = TopArticlesInterval.WEEK, callback: MyskuCallback<List<ArticlePreview>>)
 
-  getRatedArticles(page: int = 0, callback: MyskuCallback<List<ArticlePreview>>)
-  getRecentArticles(page: int = 0, callback: MyskuCallback<List<ArticlePreview>>)
-  getTopArticles(page: int = 0, interval: TopArticlesInterval = TopArticlesInterval.WEEK, callback: MyskuCallback<List<ArticlePreview>>)
+    getArticlesByCategory(categoryId: Category.Id, callback: MyskuCallback<List<ArticlePreview>>)
+    getArticlesByTag(tagId: Tag.Id, callback: MyskuCallback<List<ArticlePreview>>)
 
-  getArticlesByCategory(categoryId: Category.Id, callback: MyskuCallback<List<ArticlePreview>>)
-  getArticlesByTag(tagId: Tag.Id, callback: MyskuCallback<List<ArticlePreview>>)
+    getArticlesCreatedByUser(userId: User.Id, callback: MyskuCallback<List<ArticlePreview>>)
+    getArticlesFavoritedByUser(userId: User.Id, callback: MyskuCallback<List<ArticlePreview>>)
 
-  getArticlesCreatedByUser(userId: User.Id, callback: MyskuCallback<List<ArticlePreview>>)
-  getArticlesFavoritedByUser(userId: User.Id, callback: MyskuCallback<List<ArticlePreview>>)
-  getCommentsByUser(userId: User.Id, callback: MyskuCallback<List<???>>)     // TODO
+    // http://mysku.ru/search/topics/?q=%query%
+    searchArticles(searchQuery: string, callback: MyskuCallback<List<ArticlePreview>>)
+  }
 
-  // http://mysku.ru/search/topics/?q=%query%
-  searchArticles(searchQuery: string, callback: MyskuCallback<List<ArticlePreview>>)
+  article {
+    getFullArticle(articleId: ArticleContent.Id, callback: MyskuCallback<FullArticle>)
+    addComment(articleId: ArticleContent.Id, body: String, replyTo: Comment.Id, callback: MyskuCallback<Comment>)
+  }
 
-  getUserRating(interval: UserRatingInterval = UserRatingInterval.THIS_MONTH)
+  user {
+    getUserComments(userId: User.Id, callback: MyskuCallback<List<Comment>>)
+    getUserRating(userId: User.Id, interval: UserRatingInterval = UserRatingInterval.THIS_MONTH, callback: MyskuCallback<String>)
+    increaseUserKarma(userId: User.Id, callback: MyskuCallback<User>)
+    decreaseUserKarma(userId: User.Id, callback: MyskuCallback<User>)
+    addFriend(userId: User.Id, callback: MyskuCallback<User>)
+  }
 
-  //## Действия
-  addComment(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<Comment>)
-  
-  increaseCommentRating(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<Comment>)
-  decreaseCommentRating(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<Comment>)
+  // TODO:  
+  messaging {
+    sendMessageToUser(userId: User.Id, header: String, body: String, callback: MyskuCallback<???>)
+  }
 
-  increaseUserKarma(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<User>)
-  decreaseUserKarma(articleId: ArticleContent.Id, comment: Comment, callback: MyskuCallback<User>)
+  comment {
+    increaseCommentRating(commentId: Comment.Id, callback: MyskuCallback<Comment>)
+    decreaseCommentRating(commentId: Comment.Id, callback: MyskuCallback<Comment>)
+  }
 
-  addFriend(userId: User.Id, callback: MyskuCallback<User>)
+  other {
+    getWebsiteRules(callback: MyskuCallback<String>)
+  }
 
   enum TopArticlesInterval {
     DAY,
@@ -108,8 +121,7 @@ abstract class ArticleContent {
   getRating(): String
 
   getDate(): String
-  getAuthorId(): User.Id
-  getAuthorName(): String
+  getAuthor(): User
   getViewCount(): String
 }
 
@@ -153,9 +165,9 @@ class Comment {
 }
 
 class Category {
-  getId(): Catalog.Id
+  getId(): Category.Id
 
-  getKind(): Catalog.Kind
+  getKind(): Category.Kind
 
   getName(): String
 
@@ -178,6 +190,15 @@ class User {
   getId(): User.Id
 
   // katya_rus
+  getUsername(): String 
+}
+
+class UserDetails {
+  // http://mysku.ru/profile/katya_rus/
+
+  getId(): User.Id
+
+  // katya_rus
   getUsername(): String
 
   // Серый katya_rus
@@ -186,9 +207,9 @@ class User {
   // Пол: женский, Местоположение: ..., О себе: ..., проч.
   getPersonalData(): Map<String, String> 
 
-  getFriends(): List<User.Id>
+  getFriends(): List<User>
 
-  getSubscriptions(): List<User.Id>
+  getSubscriptions(): List<User>
 
   getAutodetectedCountry(): String
 
