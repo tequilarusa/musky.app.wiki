@@ -11,8 +11,7 @@ class MyskuSdk {
    */
   setAuth(cookies)
   
-  //## Получение информации
-  articles {
+  articles(): {
     getRatedArticles(page: int = 0, callback: MyskuCallback<List<ArticlePreview>>)
     getRecentArticles(page: int = 0, callback: MyskuCallback<List<ArticlePreview>>)
     getTopArticles(page: int = 0, interval: TopArticlesInterval = TopArticlesInterval.WEEK, callback: MyskuCallback<List<ArticlePreview>>)
@@ -27,12 +26,12 @@ class MyskuSdk {
     searchArticles(searchQuery: string, callback: MyskuCallback<List<ArticlePreview>>)
   }
 
-  article {
+  articles(): {
     getFullArticle(articleId: ArticleContent.Id, callback: MyskuCallback<FullArticle>)
     addComment(articleId: ArticleContent.Id, body: String, replyTo: Comment.Id, callback: MyskuCallback<Comment>)
   }
 
-  user {
+  articles(): {
     getUserComments(userId: User.Id, callback: MyskuCallback<List<Comment>>)
     getUserRating(userId: User.Id, interval: UserRatingInterval = UserRatingInterval.THIS_MONTH, callback: MyskuCallback<String>)
     increaseUserKarma(userId: User.Id, callback: MyskuCallback<User>)
@@ -40,17 +39,17 @@ class MyskuSdk {
     addFriend(userId: User.Id, callback: MyskuCallback<User>)
   }
 
-  // TODO:  
-  messaging {
+  // TODO  
+  messaging(): {
     sendMessageToUser(userId: User.Id, header: String, body: String, callback: MyskuCallback<???>)
   }
 
-  comment {
+  articles(): {
     increaseCommentRating(commentId: Comment.Id, callback: MyskuCallback<Comment>)
     decreaseCommentRating(commentId: Comment.Id, callback: MyskuCallback<Comment>)
   }
 
-  other {
+  other(): {
     getWebsiteRules(callback: MyskuCallback<String>)
   }
 
